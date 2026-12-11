@@ -58,7 +58,8 @@ public class RNG {
         APACHE_PCG_XSH_RR_32_OS("PcgXshRr32Os"),
         APACHE_PCG_XSH_RS_32_OS("PcgXshRs32Os"),
         APACHE_PCG_RXS_M_XS_64_OS("PcgRxsMXs64Os"),
-        PREDEFINED_RANDOM("PredefinedRandom");
+        PREDEFINED_RANDOM("PredefinedRandom"),
+        MATLAB_MT("MATLAB Mersenne Twister");
 
         public final String name;
         RngType(String name) {
@@ -233,6 +234,8 @@ public class RNG {
                 return new ApachePcgXshRs32Os(seed);
             case APACHE_PCG_RXS_M_XS_64_OS:
                 return new ApachePcgRxsMXs64Os(seed);
+            case MATLAB_MT:
+                return new MatlabMT(seed);
             case PREDEFINED_RANDOM:
                 return new PredefinedRandom();
             default:
@@ -468,6 +471,12 @@ public class RNG {
      * generator's sequence
      */
     public static double nextGaussian() {
+        if (selectedGenerator == RngType.MATLAB_MT) {
+            // Same formula as randn.m on the MATLAB side
+            double u1 = nextUniform();
+            double u2 = nextUniform();
+            return MatlabMT.toNormal(u1, u2);
+        }
         double nextGaussian = RNG.nextGaussian.get(selectedGenerator);
         if (!Double.isNaN(nextGaussian)) {
             RNG.nextGaussian.put(selectedGenerator, Double.NaN);
